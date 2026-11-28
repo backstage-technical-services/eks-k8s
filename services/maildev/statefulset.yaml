@@ -35,10 +35,3 @@ spec:
               memory: '100Mi'
             limits:
               memory: '100Mi'
-      nodeSelector:
-        bnjns.uk/owner: 'backstage'
-      tolerations:
-        - key: 'bnjns.uk/reserved-for'
-          operator: 'Equal'
-          value: 'backstage'
-          effect: 'NoSchedule'

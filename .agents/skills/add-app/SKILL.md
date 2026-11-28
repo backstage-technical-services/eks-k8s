@@ -16,7 +16,6 @@ description: >-
 - [ ] Match existing `Application` defaults: automated sync with prune and selfHeal, `ServerSideApply=true`,
   no `CreateNamespace`
 - [ ] Label everything `bnjns.uk/owner: 'backstage'` (Kustomize `labels:`, no `includeSelectors`/`includeTemplates`)
-- [ ] Put every pod on the `backstage` node group (node selector and toleration, see Scheduling below)
 - [ ] Give persistent data a static EFS volume (see Storage below)
 - [ ] Validate with `kubectl kustomize` or `helm template` (see [AGENTS.md](../../../AGENTS.md))
 
@@ -87,8 +86,7 @@ spec:
       - ServerSideApply=true
 ```
 
-Set the chart's node selector and tolerations (see Scheduling) and its common labels, if it has them, in
-`values.yaml`.
+Set the chart's common labels, if it has them, in `values.yaml`.
 
 ## Kustomize app
 
@@ -149,20 +147,6 @@ images:
 
 Kustomize `labels:` only reaches object metadata. Write the pod template labels out in the workload, and keep the
 selector to a stable label such as `backstage.uk/component: <app>`.
-
-## Scheduling
-
-Every pod template needs both:
-
-```yaml
-nodeSelector:
-  bnjns.uk/owner: 'backstage'
-tolerations:
-  - key: 'bnjns.uk/reserved-for'
-    operator: 'Equal'
-    value: 'backstage'
-    effect: 'NoSchedule'
-```
 
 ## Storage
 

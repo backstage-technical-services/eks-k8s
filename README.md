@@ -1,7 +1,7 @@
 # eks-k8s
 
-GitOps configuration for Backstage's workloads on `bnjns`, the shared EKS cluster in `eu-west-1`. Backstage runs on
-its own `backstage` node group, in the `backstage` and `backstage-tailscale` namespaces.
+GitOps configuration for Backstage's workloads on `bnjns`, the shared EKS cluster in `eu-west-1`. Backstage runs in
+the `backstage` and `backstage-tailscale` namespaces.
 
 Argo CD reconciles everything here. The cluster and the platform services it relies on (Argo CD itself, Traefik,
 cert-manager, external-secrets, the EFS CSI driver) are run by the cluster owner, outside this repo. Backstage's
@@ -29,7 +29,7 @@ AWS resources, including SSM parameters and EFS access points, are in
 Each application appears twice: an `Application` in `apps/<group>/<app>.yaml` that says where it goes and when, and a
 `<group>/<app>/` directory holding what it actually is. Helm apps keep a `values.yaml`; everything else is Kustomize.
 
-Agent conventions (YAML style, app patterns, scheduling, storage, validation) live in [AGENTS.md](AGENTS.md).
+Agent conventions (YAML style, app patterns, storage, validation) live in [AGENTS.md](AGENTS.md).
 
 ## Deployment order
 
