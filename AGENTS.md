@@ -84,21 +84,6 @@ labels:
 
 Helm apps and files rendered outside Kustomize set the label in the manifest or chart values.
 
-## Scheduling
-
-Every pod must run on the `backstage` node group, which is tainted for Backstage. Set both the node selector and the
-toleration on every pod template:
-
-```yaml
-nodeSelector:
-  bnjns.uk/owner: 'backstage'
-tolerations:
-  - key: 'bnjns.uk/reserved-for'
-    operator: 'Equal'
-    value: 'backstage'
-    effect: 'NoSchedule'
-```
-
 ## Storage
 
 Persistent data lives on the `backstage-data` EFS filesystem (`fs-05929b3d75352ac77`), one access point per volume.
