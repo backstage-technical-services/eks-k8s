@@ -132,8 +132,10 @@ Validate changes before committing:
 
 ## Security
 
-- Never commit cleartext secrets. Reference SSM parameters with an `ExternalSecret` against the `aws-ssm`
-  `ClusterSecretStore`:
+- Never commit cleartext secrets. They live in OpenBao's `backstage` namespace, in the `secret/` KV mount at
+  `<Kubernetes namespace>/<app>` (environment under it where there is one, e.g. `backstage/website-v4/prod`), with
+  UPPER_SNAKE_CASE keys. Reference them with an `ExternalSecret` against the `openbao` `SecretStore` in the same
+  namespace:
 
 ```yaml
 apiVersion: external-secrets.io/v1
@@ -143,12 +145,15 @@ metadata:
   namespace: backstage
 spec:
   secretStoreRef:
-    kind: ClusterSecretStore
-    name: aws-ssm
+    kind: SecretStore
+    name: openbao
   data:
     - secretKey: <KEY>
       remoteRef:
-        key: /backstage/<app>/<parameter>
+        key: backstage/<app>
+        property: <KEY>
 ```
 
-- Never invent parameter names; ask for the SSM path if it is not already known.
+- Each `openbao` `SecretStore` only reads its own namespace's paths. Only `backstage` and `backstage-tailscale` have
+  one; ask before adding an `ExternalSecret` in any other namespace.
+- Never invent paths or keys; ask for the OpenBao path and keys if they are not already known.

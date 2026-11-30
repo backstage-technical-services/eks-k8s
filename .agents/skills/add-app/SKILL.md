@@ -206,8 +206,8 @@ spec:
 ## Secrets
 
 If the app needs secrets, add an `ExternalSecret` (pattern in [AGENTS.md](../../../AGENTS.md#security)) as
-`<group>/<app>/externalsecret.yaml`. The SSM parameter must already exist under `/backstage/` — ask for its path rather
-than inventing one.
+`<group>/<app>/externalsecret.yaml`. The OpenBao entry must already exist at `<Kubernetes namespace>/<app>` — ask for
+its path and keys rather than inventing them.
 
 - **Kustomize apps**: list `externalsecret.yaml` in `kustomization.yaml` resources.
 - **Helm apps**: let the `$values` source also render it, and label it in the manifest.

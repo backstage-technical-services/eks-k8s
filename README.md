@@ -5,7 +5,7 @@ the `backstage` and `backstage-tailscale` namespaces.
 
 Argo CD reconciles everything here. The cluster and the platform services it relies on (Argo CD itself, Traefik,
 cert-manager, external-secrets, the EFS CSI driver) are run by the cluster owner, outside this repo. Backstage's
-AWS resources, including SSM parameters and EFS access points, are in
+AWS resources, including EFS access points, are in
 [backstage-technical-services/terraform](https://github.com/backstage-technical-services/terraform).
 
 ## Argo CD
@@ -52,5 +52,8 @@ ranges, so it is not managed by Argo CD. Details are in [AGENTS.md](AGENTS.md#ex
 
 ## Secrets
 
-Secrets are never committed. Values live in SSM Parameter Store and reach the cluster through `ExternalSecret`
-resources against the `aws-ssm` `ClusterSecretStore`. The parameters themselves are created in Terraform.
+Secrets are never committed. Values live in OpenBao's `backstage` namespace at `vault.bts-crew.com`, in its `secret/`
+KV mount at `<Kubernetes namespace>/<app>`, with the environment under it where there is one, such as
+`backstage/website-v4/prod`. They reach the cluster through `ExternalSecret` resources against the `openbao`
+`SecretStore` in their own namespace, which can only read that namespace's paths. The cluster owner runs OpenBao and
+the `SecretStore`s.
