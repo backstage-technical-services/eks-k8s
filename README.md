@@ -24,7 +24,7 @@ AWS resources, including EFS access points, are in
 | `apps/` | Argo CD `Application` manifests, one per app |
 | `platform/` | RBAC, the Tailscale operator, Traefik middlewares and StorageClasses |
 | `databases/` | Shared database servers |
-| `services/` | Supporting services (mail catcher, LDAP) |
+| `services/` | Supporting services (mail catcher, LDAP, Keycloak) |
 
 Each application appears twice: an `Application` in `apps/<group>/<app>.yaml` that says where it goes and when, and a
 `<group>/<app>/` directory holding what it actually is. Helm apps keep a `values.yaml`; everything else is Kustomize.

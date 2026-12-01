@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: backstage
+spec:
+  selector:
+    matchLabels:
+      backstage.uk/component: keycloak
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: keycloak
+        backstage.uk/app: keycloak
+        backstage.uk/component: keycloak
+        bnjns.uk/owner: 'backstage'
+      annotations:
+        k8s.grafana.com/scrape: 'true'
+        k8s.grafana.com/metrics.path: '/realms/master/metrics'
+        k8s.grafana.com/metrics.portNumber: '8080'
+        k8s.grafana.com/metrics.scrapeInterval: '1m'
+    spec:
+      containers:
+        - name: keycloak
+          image: 685624812686.dkr.ecr.eu-west-1.amazonaws.com/backstage-keycloak:unknown
+          imagePullPolicy: Always
+          env:
+            - name: KC_DB_URL_HOST
+              value: 'postgres-16'
+            - name: KC_DB_URL_PORT
+              value: '5432'
+            - name: KC_DB_URL_DATABASE
+              value: 'keycloak'
+            - name: KC_HOSTNAME
+              value: 'auth.bts-crew.com'
+            - name: KC_PROXY_HEADERS
+              value: 'xforwarded'
+            - name: KC_HTTP_ENABLED
+              value: 'true'
+            - name: KC_LOG
+              value: 'console'
+            - name: KC_LOG_CONSOLE_FORMAT
+              value: 'ts="%d{yyyy-MM-dd HH:mm:ss.SSS}" level=%p thread=%t-%t{id} msg="%s" %e%n'
+            - name: JAVA_OPTS_KC_HEAP
+              value: '-XX:MaxRAMPercentage=80 -XX:+ExitOnOutOfMemoryError -XX:+UseG1GC'
+          envFrom:
+            - secretRef:
+                name: keycloak
+          resources:
+            requests:
+              memory: '1Gi'
+            limits:
+              memory: '2Gi'
+          readinessProbe:
+            periodSeconds: 5
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - '[ $(curl -s -f http://localhost:9000/health | jq -r ".status") == "UP" ]'
+          livenessProbe:
+            initialDelaySeconds: 5
+            periodSeconds: 30
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - '[ $(curl -s -f http://localhost:9000/health | jq -r ".status") == "UP" ]'
