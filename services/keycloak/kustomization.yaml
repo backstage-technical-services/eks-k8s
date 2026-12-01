@@ -16,4 +16,4 @@ resources:
 
 images:
   - name: 685624812686.dkr.ecr.eu-west-1.amazonaws.com/backstage-keycloak
-    newTag: '26.3.0-773cf6e'
+    newTag: '26.3.0-05bdb68'
