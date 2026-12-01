@@ -15,7 +15,8 @@ description: >-
 - [ ] Choose a sync wave from dependency principles below (confirm against peers under `apps/`)
 - [ ] Match existing `Application` defaults: automated sync with prune and selfHeal, `ServerSideApply=true`,
   no `CreateNamespace`
-- [ ] Label everything `bnjns.uk/owner: 'backstage'` (Kustomize `labels:`, no `includeSelectors`/`includeTemplates`)
+- [ ] Set shared labels, including `bnjns.uk/owner: 'backstage'`, through Kustomize `labels:` (no
+  `includeSelectors`/`includeTemplates`)
 - [ ] Give persistent data a static EFS volume (see Storage below)
 - [ ] Validate with `kubectl kustomize` or `helm template` (see [AGENTS.md](../../../AGENTS.md))
 
@@ -134,6 +135,8 @@ kind: Kustomization
 
 labels:
   - pairs:
+      app.kubernetes.io/name: '<app>'
+      backstage.uk/component: '<app>'
       bnjns.uk/owner: 'backstage'
 
 resources:
@@ -145,8 +148,8 @@ images:
     newTag: '<version>'
 ```
 
-Kustomize `labels:` only reaches object metadata. Write the pod template labels out in the workload, and keep the
-selector to a stable label such as `backstage.uk/component: <app>`.
+Kustomize `labels:` only reaches object metadata, so don't repeat its labels in the manifests. Write the pod template
+labels out in the workload, and keep the selector to a stable label such as `backstage.uk/component: <app>`.
 
 ## Storage
 
@@ -159,7 +162,6 @@ kind: PersistentVolume
 metadata:
   name: backstage-<app>
   labels:
-    backstage.uk/component: <app>
     backstage.uk/storage-name: <app>
   annotations:
     argocd.argoproj.io/sync-options: 'Delete=false,Prune=false'

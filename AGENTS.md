@@ -71,18 +71,21 @@ Scaffolding a new app end-to-end: use the `add-app` skill.
 
 ## Labels
 
-Label every object with `bnjns.uk/owner: 'backstage'` through Kustomize `labels:`. Never set `includeSelectors` or
-`includeTemplates`: selectors on StatefulSets and Deployments are immutable, and pod template labels are written out
-in the workload manifest.
+Set the labels all of an app's objects share, including `bnjns.uk/owner: 'backstage'`, through Kustomize `labels:`
+instead of copying them into each manifest. Never set `includeSelectors` or `includeTemplates`: selectors on
+StatefulSets and Deployments are immutable. Write labels out only where they're needed: selectors, pod template
+labels in the workload manifest, and labels that only some of the app's objects carry.
 
 ```yaml
 # <group>/<app>/kustomization.yaml
 labels:
   - pairs:
+      app.kubernetes.io/name: '<app>'
+      backstage.uk/component: '<app>'
       bnjns.uk/owner: 'backstage'
 ```
 
-Helm apps and files rendered outside Kustomize set the label in the manifest or chart values.
+Helm apps and files rendered outside Kustomize set the labels in the manifest or chart values.
 
 ## Storage
 
