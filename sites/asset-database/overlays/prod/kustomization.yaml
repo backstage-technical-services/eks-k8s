@@ -1,0 +1,92 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namePrefix: 'prod-'
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: 'prod-asset-database'
+      backstage.uk/environment: 'prod'
+
+components:
+  - ../../base
+
+resources:
+  - ingress.yaml
+
+patches:
+  - path: patches.yaml
+  - target:
+      kind: PersistentVolumeClaim
+    patch: |-
+      - op: add
+        path: /spec/selector/matchLabels/backstage.uk~1environment
+        value: 'prod'
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: test
+        path: /spec/template/spec/containers/0/env/4/name
+        value: SMTP_HOST
+      - op: replace
+        path: /spec/template/spec/containers/0/env/4/value
+        value: 'smtp.gmail.com'
+      - op: test
+        path: /spec/template/spec/containers/0/env/5/name
+        value: SMTP_PORT
+      - op: replace
+        path: /spec/template/spec/containers/0/env/5/value
+        value: '587'
+
+replacements:
+  - source:
+      kind: ExternalSecret
+    targets:
+      - select:
+          kind: Deployment
+        fieldPaths:
+          - spec.template.spec.containers.*.envFrom.*.secretRef.name
+  - source:
+      kind: ExternalSecret
+      fieldPath: metadata.labels.[backstage.uk/environment]
+    targets:
+      - select:
+          kind: ExternalSecret
+        fieldPaths:
+          - spec.data.*.remoteRef.key
+        options:
+          delimiter: '/'
+          index: 2
+      - select:
+          kind: PersistentVolume
+        fieldPaths:
+          - spec.csi.volumeHandle
+        options:
+          delimiter: '/'
+          index: 2
+      - select:
+          kind: Deployment
+        fieldPaths:
+          - spec.template.spec.containers.[name=app].env.[name=APP_ENVIRONMENT].value
+      - select:
+          kind: Deployment
+        fieldPaths:
+          - spec.template.spec.containers.[name=app].env.[name=DB_NAME].value
+        options:
+          delimiter: '_'
+          index: 2
+
+transformers:
+  - |-
+    apiVersion: builtin
+    kind: PrefixSuffixTransformer
+    metadata:
+      name: persistentvolume-names
+    prefix: 'backstage-'
+    fieldSpecs:
+      - kind: PersistentVolume
+        path: metadata/name
+
+images:
+  - name: 685624812686.dkr.ecr.eu-west-1.amazonaws.com/backstage-asset-database
+    newTag: 'd26e849efd41ffd81d31a8eca8ec3817bee9f7c9'

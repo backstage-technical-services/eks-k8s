@@ -159,7 +159,7 @@ labels out in the workload, and keep the selector to a stable label such as `bac
 When the app's objects carry their environment in their names (`prod-<app>`, `staging-<app>`), split the payload into a
 base and an overlay per environment, even if there's only one environment. An object that is almost entirely different
 per environment, such as an Ingress, goes in each overlay in full, in a file of its own. Each overlay gets its own
-`Application`, `apps/<group>/<env>-<app>.yaml`, named `<env>-<app>` and pointing at `<group>/<app>/overlays/<env>`.
+`Application`, `apps/<group>/<app>-<env>.yaml`, named `<app>-<env>` and pointing at `<group>/<app>/overlays/<env>`.
 
 ```text
 <group>/<app>/

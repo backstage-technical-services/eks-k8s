@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: asset-database
+  namespace: backstage
+  annotations:
+    cert-manager.io/cluster-issuer: 'letsencrypt'
+    external-dns.alpha.kubernetes.io/hostname: 'assets.bts-crew.com'
+    traefik.ingress.kubernetes.io/router.middlewares: 'default-redirect-http-to-https@kubernetescrd'
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: assets.bts-crew.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: asset-database
+                port:
+                  number: 8000
+  tls:
+    - hosts:
+        - assets.bts-crew.com
+      secretName: prod-asset-database-tls

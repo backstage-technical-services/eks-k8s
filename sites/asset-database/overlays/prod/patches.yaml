@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: asset-database
+  namespace: backstage
+spec:
+  selector:
+    matchLabels:
+      backstage.uk/environment: prod
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: prod-asset-database
+        backstage.uk/environment: prod
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: asset-database
+  namespace: backstage
+spec:
+  selector:
+    backstage.uk/environment: prod
