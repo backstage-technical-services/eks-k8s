@@ -22,7 +22,7 @@ AWS resources, including EFS access points, are in
 | Path | Contents |
 | --- | --- |
 | `apps/` | Argo CD `Application` manifests, one per app, or one per environment for apps named for their environment |
-| `platform/` | RBAC, the Tailscale operator, Traefik middlewares and StorageClasses |
+| `platform/` | The Tailscale operator, Traefik middlewares and StorageClasses |
 | `databases/` | Shared database servers |
 | `services/` | Supporting services (mail catcher, LDAP, Keycloak) |
 | `sites/` | Backstage's websites |
@@ -41,7 +41,6 @@ something new.
 
 | Wave | Role |
 | --- | --- |
-| `0` | RBAC |
 | `10` | Platform services (Tailscale operator, Traefik middlewares, StorageClasses) |
 | `20` | Databases |
 | `30` | Services |

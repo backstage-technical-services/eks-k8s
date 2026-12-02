@@ -27,7 +27,7 @@ Put the `Application` under `apps/<group>/` next to related apps. Payload lives 
 
 | Group | Put here when… |
 | --- | --- |
-| `platform` | Other apps depend on it (RBAC, operators, shared middlewares) |
+| `platform` | Other apps depend on it (operators, shared middlewares) |
 | `databases` | It is a shared database server |
 | `services` | It is a supporting service or workload |
 | `sites` | It is one of Backstage's websites |
@@ -36,7 +36,6 @@ Sync waves are **dependency bands**, not a catalogue of current apps:
 
 | Wave | Put here when… |
 | --- | --- |
-| `0` | It is RBAC |
 | `10` | It is a platform service other apps rely on |
 | `20` | It is a database |
 | `30` | It is an ordinary workload that depends on the above |
