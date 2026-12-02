@@ -26,18 +26,18 @@ spec:
         pattern:
           spec:
             storageClassName: 'aws-efs'
-    - name: backstage-data-access-point
+    - name: backstage-data-volume
       match:
         any:
           - resources:
               kinds: ['PersistentVolume']
       validate:
         failureAction: Enforce
-        message: 'PersistentVolumes must use an access point on the backstage-data filesystem (fs-05929b3d75352ac77)'
+        message: 'PersistentVolumes must use an access point or a subpath on the backstage-data filesystem (fs-05929b3d75352ac77)'
         pattern:
           spec:
             csi:
-              volumeHandle: 'fs-05929b3d75352ac77::*'
+              volumeHandle: 'fs-05929b3d75352ac77::* | fs-05929b3d75352ac77:/?*'
     - name: no-prune-annotation
       match:
         any:

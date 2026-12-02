@@ -1,0 +1,204 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: website-v4-backups
+  labels:
+    backstage.uk/storage-name: backups
+  annotations:
+    argocd.argoproj.io/sync-options: 'Delete=false,Prune=false'
+spec:
+  accessModes:
+    - ReadWriteMany
+  volumeMode: Filesystem
+  storageClassName: aws-efs
+  persistentVolumeReclaimPolicy: Retain
+  capacity:
+    storage: 10Gi
+  csi:
+    driver: efs.csi.aws.com
+    volumeHandle: 'fs-05929b3d75352ac77:/website-v4/${env}/backups'
+    volumeAttributes:
+      encryptInTransit: 'true'
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: website-v4-backups
+  namespace: backstage
+  labels:
+    backstage.uk/storage-name: backups
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: aws-efs
+  resources:
+    requests:
+      storage: 10Gi
+  selector:
+    matchLabels:
+      backstage.uk/component: website-v4
+      backstage.uk/storage-name: backups
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: website-v4-breakages
+  labels:
+    backstage.uk/storage-name: breakages
+  annotations:
+    argocd.argoproj.io/sync-options: 'Delete=false,Prune=false'
+spec:
+  accessModes:
+    - ReadWriteMany
+  volumeMode: Filesystem
+  storageClassName: aws-efs
+  persistentVolumeReclaimPolicy: Retain
+  capacity:
+    storage: 10Gi
+  csi:
+    driver: efs.csi.aws.com
+    volumeHandle: 'fs-05929b3d75352ac77:/website-v4/${env}/breakages'
+    volumeAttributes:
+      encryptInTransit: 'true'
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: website-v4-breakages
+  namespace: backstage
+  labels:
+    backstage.uk/storage-name: breakages
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: aws-efs
+  resources:
+    requests:
+      storage: 10Gi
+  selector:
+    matchLabels:
+      backstage.uk/component: website-v4
+      backstage.uk/storage-name: breakages
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: website-v4-elections
+  labels:
+    backstage.uk/storage-name: elections
+  annotations:
+    argocd.argoproj.io/sync-options: 'Delete=false,Prune=false'
+spec:
+  accessModes:
+    - ReadWriteMany
+  volumeMode: Filesystem
+  storageClassName: aws-efs
+  persistentVolumeReclaimPolicy: Retain
+  capacity:
+    storage: 10Gi
+  csi:
+    driver: efs.csi.aws.com
+    volumeHandle: 'fs-05929b3d75352ac77:/website-v4/${env}/elections'
+    volumeAttributes:
+      encryptInTransit: 'true'
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: website-v4-elections
+  namespace: backstage
+  labels:
+    backstage.uk/storage-name: elections
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: aws-efs
+  resources:
+    requests:
+      storage: 10Gi
+  selector:
+    matchLabels:
+      backstage.uk/component: website-v4
+      backstage.uk/storage-name: elections
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: website-v4-profiles
+  labels:
+    backstage.uk/storage-name: profiles
+  annotations:
+    argocd.argoproj.io/sync-options: 'Delete=false,Prune=false'
+spec:
+  accessModes:
+    - ReadWriteMany
+  volumeMode: Filesystem
+  storageClassName: aws-efs
+  persistentVolumeReclaimPolicy: Retain
+  capacity:
+    storage: 10Gi
+  csi:
+    driver: efs.csi.aws.com
+    volumeHandle: 'fs-05929b3d75352ac77:/website-v4/${env}/profiles'
+    volumeAttributes:
+      encryptInTransit: 'true'
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: website-v4-profiles
+  namespace: backstage
+  labels:
+    backstage.uk/storage-name: profiles
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: aws-efs
+  resources:
+    requests:
+      storage: 10Gi
+  selector:
+    matchLabels:
+      backstage.uk/component: website-v4
+      backstage.uk/storage-name: profiles
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: website-v4-resources
+  labels:
+    backstage.uk/storage-name: resources
+  annotations:
+    argocd.argoproj.io/sync-options: 'Delete=false,Prune=false'
+spec:
+  accessModes:
+    - ReadWriteMany
+  volumeMode: Filesystem
+  storageClassName: aws-efs
+  persistentVolumeReclaimPolicy: Retain
+  capacity:
+    storage: 10Gi
+  csi:
+    driver: efs.csi.aws.com
+    volumeHandle: 'fs-05929b3d75352ac77:/website-v4/${env}/resources'
+    volumeAttributes:
+      encryptInTransit: 'true'
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: website-v4-resources
+  namespace: backstage
+  labels:
+    backstage.uk/storage-name: resources
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: aws-efs
+  resources:
+    requests:
+      storage: 10Gi
+  selector:
+    matchLabels:
+      backstage.uk/component: website-v4
+      backstage.uk/storage-name: resources

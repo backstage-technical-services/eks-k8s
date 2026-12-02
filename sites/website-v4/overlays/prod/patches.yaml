@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: website-v4
+  namespace: backstage
+spec:
+  selector:
+    matchLabels:
+      backstage.uk/environment: prod
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: prod-website-v4
+        backstage.uk/environment: prod
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: website-v4-scheduled-commands
+  namespace: backstage
+spec:
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: prod-website-v4
+            backstage.uk/environment: prod
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: website-v4
+  namespace: backstage
+spec:
+  selector:
+    backstage.uk/environment: prod
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: website-v4
+  namespace: backstage
+data:
+  APP_URL: 'https://bts-crew.com'
+  LOG_CHANNEL: 'stack'
+  KEYCLOAK_REALM: 'prod'
+  MAIL_HOST: 'smtp.gmail.com'
+  MAIL_PORT: '587'
+  MAIL_ENCRYPTION: 'tls'
+  GOOGLE_ANALYTICS_CODE: 'UA-150311689-2'

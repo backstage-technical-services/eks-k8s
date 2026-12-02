@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: website-v4
+  namespace: backstage
+  annotations:
+    cert-manager.io/cluster-issuer: 'letsencrypt'
+    external-dns.alpha.kubernetes.io/hostname: 'staging.bts-crew.com'
+    traefik.ingress.kubernetes.io/router.middlewares: 'default-redirect-http-to-https@kubernetescrd,backstage-ip-allowlist-trusted@kubernetescrd'
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: staging.bts-crew.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: website-v4
+                port:
+                  number: 8080
+  tls:
+    - hosts:
+        - staging.bts-crew.com
+      secretName: staging-website-v4-tls

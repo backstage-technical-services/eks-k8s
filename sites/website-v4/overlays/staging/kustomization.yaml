@@ -1,0 +1,81 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namePrefix: 'staging-'
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: 'staging-website-v4'
+      backstage.uk/environment: 'staging'
+
+components:
+  - ../../base
+
+resources:
+  - ingress.yaml
+
+patches:
+  - path: patches.yaml
+  - target:
+      kind: PersistentVolumeClaim
+    patch: |-
+      - op: add
+        path: /spec/selector/matchLabels/backstage.uk~1environment
+        value: 'staging'
+
+replacements:
+  - source:
+      kind: ExternalSecret
+    targets:
+      - select:
+          kind: Deployment
+        fieldPaths:
+          - spec.template.spec.containers.*.envFrom.*.secretRef.name
+      - select:
+          kind: CronJob
+        fieldPaths:
+          - spec.jobTemplate.spec.template.spec.containers.*.envFrom.*.secretRef.name
+  - source:
+      kind: ExternalSecret
+      fieldPath: metadata.labels.[backstage.uk/environment]
+    targets:
+      - select:
+          kind: ExternalSecret
+        fieldPaths:
+          - spec.data.*.remoteRef.key
+        options:
+          delimiter: '/'
+          index: 2
+      - select:
+          kind: PersistentVolume
+        fieldPaths:
+          - spec.csi.volumeHandle
+        options:
+          delimiter: '/'
+          index: 2
+      - select:
+          kind: ConfigMap
+        fieldPaths:
+          - data.APP_ENV
+      - select:
+          kind: ConfigMap
+        fieldPaths:
+          - data.DB_DATABASE
+        options:
+          delimiter: '_'
+          index: 2
+
+transformers:
+  - |-
+    apiVersion: builtin
+    kind: PrefixSuffixTransformer
+    metadata:
+      name: persistentvolume-names
+    prefix: 'backstage-'
+    fieldSpecs:
+      - kind: PersistentVolume
+        path: metadata/name
+
+images:
+  - name: 685624812686.dkr.ecr.eu-west-1.amazonaws.com/backstage-website-v4
+    newTag: '2cf7c4a707b6c3a441fd86a216b49425567edefd'
