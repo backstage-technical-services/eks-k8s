@@ -15,13 +15,26 @@ function log() {
   fi
 }
 
+function included_dirs() {
+  local dir=$1 entry target
+
+  [[ -f "${dir}/kustomization.yaml" ]] || return 0
+  while IFS= read -r entry; do
+    target=$(realpath --canonicalize-missing --relative-to=. "${dir}/${entry}")
+    if [[ -d "${target}" ]]; then
+      echo "${target}"
+      included_dirs "${target}"
+    fi
+  done < <(yq -o=json -I=0 '.' "${dir}/kustomization.yaml" | jq -r '(.resources // [])[], (.components // [])[]')
+}
+
 [ -z "${HEAD_SHA:-}" ] && log FATAL "HEAD_SHA environment variable is required"
 [ -z "${BASE_SHA:-}" ] && log FATAL "BASE_SHA environment variable is required"
 
 readarray -t changed_files < <(git diff --no-renames --name-only --merge-base "${BASE_SHA}" "${HEAD_SHA}" --)
 readarray -t applications < <(git ls-files 'apps/*.yaml')
 
-# map the Application manifest, its paths in this repo and its value files to the app name
+# map the Application manifest, its paths in this repo (with any bases they include) and its value files to the app name
 declare -A owners=()
 for app in "${applications[@]}"; do
   name="${app#apps/}"
@@ -30,6 +43,9 @@ for app in "${applications[@]}"; do
 
   while IFS= read -r path; do
     owners["${path}"]+=" ${name}"
+    while IFS= read -r included; do
+      owners["${included}"]+=" ${name}"
+    done < <(included_dirs "${path}")
   done < <(yq -o=json -I=0 '.' "${app}" | jq -r '
     (.spec.sources // [.spec.source])[] |
       (.path // empty),
