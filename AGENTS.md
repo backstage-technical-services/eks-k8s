@@ -55,7 +55,7 @@ source:
 - **Apps named for their environment** (objects such as `prod-<app>` and `staging-<app>`): use a base that holds every
   object in full, and an overlay per environment, even when there's only one, that only modifies it. An object that is
   almost entirely different per environment, such as an Ingress, is written out in full in each overlay instead, in a
-  file of its own. Each overlay has its own `Application`, `apps/<group>/<env>-<app>.yaml`, named `<env>-<app>`.
+  file of its own. Each overlay has its own `Application`, `apps/<group>/<app>-<env>.yaml`, named `<app>-<env>`.
 - The base is a Kustomize `Component` (`apiVersion: kustomize.config.k8s.io/v1alpha1`), and each overlay includes it
   under `components:`. A kustomization's `labels:` only reach the objects it builds, but a component's also reach the
   objects the overlay adds itself.

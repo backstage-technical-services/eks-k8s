@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: asset-database
+  namespace: backstage
+spec:
+  selector:
+    matchLabels:
+      backstage.uk/component: asset-database
+  template:
+    metadata:
+      labels:
+        backstage.uk/component: asset-database
+        bnjns.uk/owner: 'backstage'
+    spec:
+      containers:
+        - name: app
+          image: 685624812686.dkr.ecr.eu-west-1.amazonaws.com/backstage-asset-database:unknown
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: asset-database
+          env:
+            - name: DB_HOST
+              value: 'mariadb-10-4'
+            - name: DB_PORT
+              value: '3306'
+            - name: DB_NAME
+              value: 'asset_database_${env}'
+            - name: APP_ENVIRONMENT
+              value: '${env}'
+            - name: SMTP_HOST
+              value: 'smtp.mailtrap.io'
+            - name: SMTP_PORT
+              value: '2525'
+            - name: SMTP_ENCRYPTION
+              value: 'tls'
+          volumeMounts:
+            - name: backups
+              mountPath: /app/backups
+          resources:
+            requests:
+              memory: '128Mi'
+            limits:
+              memory: '128Mi'
+      volumes:
+        - name: backups
+          persistentVolumeClaim:
+            claimName: asset-database-backups
