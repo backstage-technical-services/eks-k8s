@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: website-v4
+  namespace: backstage
+data:
+  APP_ENV: '${env}'
+  APP_DEBUG: 'false'
+  APP_URL: 'unknown'
+  LOG_CHANNEL: 'monolog'
+  DB_CONNECTION: 'mysql'
+  DB_HOST: 'mariadb-10-4'
+  DB_PORT: '3306'
+  DB_DATABASE: 'website_v4_${env}'
+  KEYCLOAK_BASE_URL: 'https://auth.bts-crew.com'
+  KEYCLOAK_REALM: 'unknown'
+  BROADCAST_DRIVER: 'log'
+  CACHE_DRIVER: 'file'
+  SESSION_DRIVER: 'cookie'
+  QUEUE_DRIVER: 'database'
+  MAIL_DRIVER: 'smtp'
+  MAIL_HOST: 'unknown'
+  MAIL_PORT: 'unknown'
+  MAIL_ENCRYPTION: 'unknown'
+  MAIL_FROM_ADDRESS: 'website@bts-crew.com'
+  MAIL_FROM_NAME: 'Backstage Website'
+  GOOGLE_ANALYTICS_CODE: 'unknown'
+  FINANCE_DB_ADD_URL: 'https://bts-finance.co.uk/events.json'
+  FINANCE_DB_EM_URL: 'https://bts-finance.co.uk/emfinance/'
+  BACKUP_DIRECTORY: 'backups'
+  LINK_EVENT_RA: 'https://docs.google.com/forms/d/e/1FAIpQLSdvaBOleqmMPlVjoKsMpIcwzyJHWUNiNoI_a5d0PT_mLF_xyQ/viewform'
+  LINK_EVENT_REPORT: 'https://docs.google.com/a/bts-crew.com/forms/d/e/1FAIpQLSekw6oEojBdD1REd2krli3U-4BYWNG9zfThCmTJKc1A1OaR3g/viewform'

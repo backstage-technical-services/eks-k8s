@@ -52,6 +52,26 @@ source:
   path: <group>/<app>
 ```
 
+- **Apps named for their environment** (objects such as `prod-<app>` and `staging-<app>`): use a base that holds every
+  object in full, and an overlay per environment, even when there's only one, that only modifies it. An object that is
+  almost entirely different per environment, such as an Ingress, is written out in full in each overlay instead, in a
+  file of its own. Each overlay has its own `Application`, `apps/<group>/<env>-<app>.yaml`, named `<env>-<app>`.
+- The base is a Kustomize `Component` (`apiVersion: kustomize.config.k8s.io/v1alpha1`), and each overlay includes it
+  under `components:`. A kustomization's `labels:` only reach the objects it builds, but a component's also reach the
+  objects the overlay adds itself.
+
+```text
+<group>/<app>/base/             kind: Component; every shared object; 'unknown' where each environment sets its value
+<group>/<app>/overlays/<env>/   kustomization.yaml, patches.yaml and the environment's own objects, such as ingress.yaml
+```
+
+- In each overlay, `namePrefix: '<env>-'` names the objects. It renames PersistentVolumes too, and the `backstage`
+  AppProject only allows `backstage-*`, so an inline `PrefixSuffixTransformer` under `transformers:` adds `backstage-`
+  to their names afterwards. `namePrefix` doesn't reach the Secrets ExternalSecrets create, so a `replacements` entry
+  copies the ExternalSecret's name into the workloads' `secretRef`. Values that contain the environment, such as
+  OpenBao paths and EFS subpaths, have `${env}` in its place in the base, and a `replacements` entry writes the
+  overlay's `backstage.uk/environment` label into them. The add-app skill has a complete overlay.
+
 - Pin container image versions in `kustomization.yaml` under `images.newTag`. In workload manifests, use `:unknown` as
   the tag so manifests applied without Kustomize fail instead of pulling `:latest`.
 
@@ -85,15 +105,20 @@ labels:
       bnjns.uk/owner: 'backstage'
 ```
 
+Apps with overlays set the labels every environment shares in the base component's `labels:`, and
+`app.kubernetes.io/name: '<env>-<app>'` and `backstage.uk/environment: '<env>'` in each overlay's `labels:`. Patch the
+environment label into selectors and pod templates.
+
 Helm apps and files rendered outside Kustomize set the labels in the manifest or chart values.
 
 ## Storage
 
-Persistent data lives on the `backstage-data` EFS filesystem (`fs-05929b3d75352ac77`), one access point per volume.
-Volumes are static: a `PersistentVolume` per access point, bound by a `PersistentVolumeClaim` that selects it by label.
+Persistent data lives on the `backstage-data` EFS filesystem (`fs-05929b3d75352ac77`). Volumes are static: a
+`PersistentVolume` per access point or subpath, bound by a `PersistentVolumeClaim` that selects it by label.
 
 - `storageClassName: aws-efs`, `ReadWriteMany`, `persistentVolumeReclaimPolicy: Retain`.
-- `volumeHandle: 'fs-05929b3d75352ac77::<access-point-id>'` with `encryptInTransit: 'true'`.
+- `volumeHandle: 'fs-05929b3d75352ac77::<access-point-id>'` for an access point, or
+  `'fs-05929b3d75352ac77:/<path>'` for a subpath, with `encryptInTransit: 'true'`.
 - Label the PV and select it from the PVC with `backstage.uk/storage-name: <name>` plus the app's selector labels.
 - Annotate every `PersistentVolume` with `argocd.argoproj.io/sync-options: 'Delete=false,Prune=false'`.
 - Access points are created outside this repo; ask for the ID rather than inventing one.
@@ -113,12 +138,13 @@ metadata:
     tailscale.com/proxy-class: 'backstage'
 ```
 
-- **Public**: the cluster's Traefik is internet-facing, so every `Ingress` is public. Reuse the Middlewares in the
-  `backstage` namespace (`backstage-<name>@kubernetescrd`):
+- **Public**: the cluster's Traefik is internet-facing, so every `Ingress` is public. Redirect HTTP to HTTPS with the
+  cluster's `redirect-http-to-https` Middleware in the `default` namespace
+  (`default-redirect-http-to-https@kubernetescrd`, or `namespace: default` from an `IngressRoute`). Reuse the
+  Middlewares in the `backstage` namespace (`backstage-<name>@kubernetescrd`) for the rest:
 
 | Middleware | Purpose |
 | --- | --- |
-| `redirect-http-to-https` | Permanent redirect to HTTPS |
 | `rate-limit` | 50 req/s average, burst 1000 |
 | `ip-allowlist-internal` | Cluster service CIDR only |
 | `ip-allowlist-trusted` | Fixed trusted ranges plus GitHub Actions IPv4 ranges |

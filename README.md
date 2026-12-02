@@ -21,13 +21,16 @@ AWS resources, including EFS access points, are in
 
 | Path | Contents |
 | --- | --- |
-| `apps/` | Argo CD `Application` manifests, one per app |
+| `apps/` | Argo CD `Application` manifests, one per app, or one per environment for apps named for their environment |
 | `platform/` | RBAC, the Tailscale operator, Traefik middlewares and StorageClasses |
 | `databases/` | Shared database servers |
 | `services/` | Supporting services (mail catcher, LDAP, Keycloak) |
+| `sites/` | Backstage's websites |
 
 Each application appears twice: an `Application` in `apps/<group>/<app>.yaml` that says where it goes and when, and a
 `<group>/<app>/` directory holding what it actually is. Helm apps keep a `values.yaml`; everything else is Kustomize.
+Apps named for their environment, such as `prod-website-v4`, split that directory into a `base/` and an overlay per
+environment, each with its own `Application`.
 
 Agent conventions (YAML style, app patterns, storage, validation) live in [AGENTS.md](AGENTS.md).
 
@@ -42,11 +45,13 @@ something new.
 | `10` | Platform services (Tailscale operator, Traefik middlewares, StorageClasses) |
 | `20` | Databases |
 | `30` | Services |
+| `40` | Sites |
 
 ## Exposure
 
 Services reach the tailnet through the Tailscale operator in `backstage-tailscale`, by annotating the `Service`. Public
-traffic goes through the cluster's internet-facing Traefik, using the Middlewares in the `backstage` namespace. The
+traffic goes through the cluster's internet-facing Traefik, using its HTTPS redirect and the Middlewares in the
+`backstage` namespace. The
 `ip-allowlist-trusted` Middleware is rebuilt daily by a CronJob from a fixed list in git plus GitHub Actions' IPv4
 ranges, so it is not managed by Argo CD. Details are in [AGENTS.md](AGENTS.md#exposure).
 

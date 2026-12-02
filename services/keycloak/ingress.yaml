@@ -24,6 +24,7 @@ spec:
       match: 'Host(`auth.bts-crew.com`)'
       middlewares:
         - name: redirect-http-to-https
+          namespace: default
       services:
         - kind: TraefikService
           name: noop@internal

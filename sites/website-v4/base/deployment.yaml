@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: website-v4
+  namespace: backstage
+spec:
+  selector:
+    matchLabels:
+      backstage.uk/component: website-v4
+  template:
+    metadata:
+      labels:
+        backstage.uk/component: website-v4
+        backstage.uk/workload: server
+        bnjns.uk/owner: 'backstage'
+    spec:
+      containers:
+        - name: app
+          image: 685624812686.dkr.ecr.eu-west-1.amazonaws.com/backstage-website-v4:unknown
+          imagePullPolicy: Always
+          envFrom:
+            - secretRef:
+                name: website-v4
+            - configMapRef:
+                name: website-v4
+          volumeMounts:
+            - name: backups
+              mountPath: /var/www/storage/app/backups
+            - name: profiles
+              mountPath: /var/www/public/images/profiles
+            - name: elections
+              mountPath: /var/www/resources/elections
+            - name: resources
+              mountPath: /var/www/resources/resources
+            - name: breakages
+              mountPath: /var/www/resources/breakages
+          resources:
+            requests:
+              memory: '256Mi'
+            limits:
+              memory: '1Gi'
+      volumes:
+        - name: backups
+          persistentVolumeClaim:
+            claimName: website-v4-backups
+        - name: profiles
+          persistentVolumeClaim:
+            claimName: website-v4-profiles
+        - name: elections
+          persistentVolumeClaim:
+            claimName: website-v4-elections
+        - name: resources
+          persistentVolumeClaim:
+            claimName: website-v4-resources
+        - name: breakages
+          persistentVolumeClaim:
+            claimName: website-v4-breakages

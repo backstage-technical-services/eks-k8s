@@ -7,7 +7,6 @@ labels:
 
 resources:
   - rate-limit.yaml
-  - redirect-http-to-https.yaml
   - ip-allowlist-internal.yaml
   - ip-allowlist-trusted-cron.yaml
 
