@@ -36,8 +36,8 @@ jobs:
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
 
-  kubeconform:
-    name: kubeconform
+  validate:
+    name: Validate
     runs-on: ubuntu-latest
     needs: [app-matrix]
     if: ${{ needs.app-matrix.outputs.matrix != '[]' }}
@@ -66,6 +66,9 @@ jobs:
         with:
           go-version: stable
       - run: go install github.com/yannh/kubeconform/cmd/kubeconform@v0.8.0
+      - uses: kyverno/action-install-cli@v0.2.0
+        with:
+          release: v1.19.2
       - name: render
         id: render
         run: scripts/render.sh "apps/${APP}.yaml" "${RUNNER_TEMP}/rendered" 2>&1 | tee /tmp/${{ github.run_id }}.render.txt
@@ -77,52 +80,9 @@ jobs:
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
             "apps/${APP}.yaml" "${RUNNER_TEMP}/rendered" 2>&1 | tee /tmp/${{ github.run_id }}.kubeconform.txt
-      - name: post comment
-        if: always()
-        uses: backstage-technical-services/eks-k8s/.github/actions/post-comment@main
-        env:
-          STEP_RENDER_OUTCOME: ${{ steps.render.outcome }}
-          STEP_KUBECONFORM_OUTCOME: ${{ steps.kubeconform.outcome }}
-        with:
-          command: kubeconform
-          app: ${{ matrix.app }}
-          pr-number: ${{ github.event.pull_request.number }}
-          steps-json: '[{"name":"render"},{"name":"kubeconform"}]'
-
-  kyverno:
-    name: Kyverno
-    runs-on: ubuntu-latest
-    needs: [app-matrix]
-    if: ${{ needs.app-matrix.outputs.matrix != '[]' }}
-    permissions:
-      contents: read
-      pull-requests: write
-    strategy:
-      fail-fast: false
-      matrix:
-        app: ${{ fromJSON(needs.app-matrix.outputs.matrix) }}
-    env:
-      APP: ${{ matrix.app }}
-    steps:
-      - name: Checkout PR
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          allow-unsafe-pr-checkout: true
-          persist-credentials: false
-      - name: Use trusted files from main
-        run: |
-          git fetch --depth=1 origin "${GITHUB_SHA}"
-          git restore --source=FETCH_HEAD --staged --worktree -- scripts
-      - uses: azure/setup-helm@v5
-      - uses: kyverno/action-install-cli@v0.2.0
-        with:
-          release: v1.19.2
-      - name: render
-        id: render
-        run: scripts/render.sh "apps/${APP}.yaml" "${RUNNER_TEMP}/rendered" 2>&1 | tee /tmp/${{ github.run_id }}.render.txt
       - name: kyverno
         id: kyverno
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
         run: |
           {
             resources=(--resource "apps/${APP}.yaml")
@@ -139,12 +99,13 @@ jobs:
         uses: backstage-technical-services/eks-k8s/.github/actions/post-comment@main
         env:
           STEP_RENDER_OUTCOME: ${{ steps.render.outcome }}
+          STEP_KUBECONFORM_OUTCOME: ${{ steps.kubeconform.outcome }}
           STEP_KYVERNO_OUTCOME: ${{ steps.kyverno.outcome }}
         with:
-          command: kyverno
+          command: validate
           app: ${{ matrix.app }}
           pr-number: ${{ github.event.pull_request.number }}
-          steps-json: '[{"name":"render"},{"name":"kyverno"}]'
+          steps-json: '[{"name":"render"},{"name":"kubeconform"},{"name":"kyverno"}]'
 
   yamllint:
     name: yamllint
@@ -173,7 +134,7 @@ jobs:
   pr-check:
     name: PR check
     runs-on: ubuntu-latest
-    needs: [app-matrix, kubeconform, kyverno, yamllint, shellcheck]
+    needs: [app-matrix, validate, yamllint, shellcheck]
     if: always()
     steps:
       - if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}

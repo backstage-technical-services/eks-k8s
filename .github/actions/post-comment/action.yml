@@ -3,7 +3,7 @@ description: Build and upsert a check PR comment
 
 inputs:
   command:
-    description: check command (kubeconform or kyverno)
+    description: check command, used in the comment heading and tag
     required: true
   app:
     description: app path (matrix app)
