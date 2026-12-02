@@ -7,7 +7,6 @@
 /services/  @backstage-technical-services/devops
 
 # Needs @bnjns: permissions, anything with cluster-wide access, and the checks that guard them
-/platform/rbac/                 @bnjns
 /platform/tailscale/            @bnjns
 /apps/platform/tailscale.yaml   @bnjns
 /platform/storage/              @bnjns
