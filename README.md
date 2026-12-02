@@ -50,7 +50,8 @@ something new.
 ## Exposure
 
 Services reach the tailnet through the Tailscale operator in `backstage-tailscale`, by annotating the `Service`. Public
-traffic goes through the cluster's internet-facing Traefik, using the Middlewares in the `backstage` namespace. The
+traffic goes through the cluster's internet-facing Traefik, using its HTTPS redirect and the Middlewares in the
+`backstage` namespace. The
 `ip-allowlist-trusted` Middleware is rebuilt daily by a CronJob from a fixed list in git plus GitHub Actions' IPv4
 ranges, so it is not managed by Argo CD. Details are in [AGENTS.md](AGENTS.md#exposure).
 

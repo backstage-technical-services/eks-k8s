@@ -138,12 +138,13 @@ metadata:
     tailscale.com/proxy-class: 'backstage'
 ```
 
-- **Public**: the cluster's Traefik is internet-facing, so every `Ingress` is public. Reuse the Middlewares in the
-  `backstage` namespace (`backstage-<name>@kubernetescrd`):
+- **Public**: the cluster's Traefik is internet-facing, so every `Ingress` is public. Redirect HTTP to HTTPS with the
+  cluster's `redirect-http-to-https` Middleware in the `default` namespace
+  (`default-redirect-http-to-https@kubernetescrd`, or `namespace: default` from an `IngressRoute`). Reuse the
+  Middlewares in the `backstage` namespace (`backstage-<name>@kubernetescrd`) for the rest:
 
 | Middleware | Purpose |
 | --- | --- |
-| `redirect-http-to-https` | Permanent redirect to HTTPS |
 | `rate-limit` | 50 req/s average, burst 1000 |
 | `ip-allowlist-internal` | Cluster service CIDR only |
 | `ip-allowlist-trusted` | Fixed trusted ranges plus GitHub Actions IPv4 ranges |

@@ -351,8 +351,8 @@ spec:
 - **Tailscale only**: annotate the `Service` with `tailscale.com/expose: 'true'` and
   `tailscale.com/proxy-class: 'backstage'`.
 - **Public**: every `Ingress` on the cluster is internet-facing. Only add one when the app has its own authentication,
-  and attach the `backstage` Middlewares it needs (`backstage-redirect-http-to-https@kubernetescrd`, and an IP
-  allowlist where appropriate). See [AGENTS.md](../../../AGENTS.md#exposure).
+  and attach the Middlewares it needs: the cluster's `default-redirect-http-to-https@kubernetescrd`, and a `backstage`
+  IP allowlist where appropriate. See [AGENTS.md](../../../AGENTS.md#exposure).
 
 ## Secrets
 
