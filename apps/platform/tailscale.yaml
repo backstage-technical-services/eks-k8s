@@ -10,7 +10,7 @@ spec:
   sources:
     - repoURL: https://pkgs.tailscale.com/helmcharts
       chart: tailscale-operator
-      targetRevision: 1.104.4
+      targetRevision: 1.106.4
     - repoURL: https://github.com/backstage-technical-services/eks-k8s.git
       targetRevision: HEAD
       path: platform/tailscale
