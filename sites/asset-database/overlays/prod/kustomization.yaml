@@ -89,4 +89,4 @@ transformers:
 
 images:
   - name: 685624812686.dkr.ecr.eu-west-1.amazonaws.com/backstage-asset-database
-    newTag: '223c37f5f25a016ab3f30eca2d4ad129afee4e72'
+    newTag: '910fb5fb2588d2115c433179c10b3bb4874f1941'
