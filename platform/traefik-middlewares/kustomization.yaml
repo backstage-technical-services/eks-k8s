@@ -21,4 +21,4 @@ configMapGenerator:
 
 images:
   - name: alpine/k8s
-    newTag: '1.37.2'
+    newTag: '1.38.0'
